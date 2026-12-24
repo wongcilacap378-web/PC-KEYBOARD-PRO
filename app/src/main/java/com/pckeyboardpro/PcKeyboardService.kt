@@ -57,7 +57,7 @@ class PcKeyboardService : InputMethodService() {
    "Enter"->{val a=currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION)?:EditorInfo.IME_ACTION_NONE;if(a!=EditorInfo.IME_ACTION_NONE&&a!=EditorInfo.IME_ACTION_UNSPECIFIED)ic.performEditorAction(a) else send(KeyEvent.KEYCODE_ENTER)}
    "Tab"->send(KeyEvent.KEYCODE_TAB); "Esc"->send(KeyEvent.KEYCODE_ESCAPE)
    "←"->send(KeyEvent.KEYCODE_DPAD_LEFT); "→"->send(KeyEvent.KEYCODE_DPAD_RIGHT); "↑"->send(KeyEvent.KEYCODE_DPAD_UP); "↓"->send(KeyEvent.KEYCODE_DPAD_DOWN)
-   "Home"->send(KeyEvent.KEYCODE_MOVE_HOME); "End"->send(KeyEvent.KEYCODE_MOVE_END); "Ins"->send(KeyEvent.KEYCODE_INSERT); "Del"->send(KeyEvent.KEYCODE_FORWARD_DEL)
+   "Home"->moveToLineStart(); "End"->moveToLineEnd(); "Ins"->send(KeyEvent.KEYCODE_INSERT); "Del"->send(KeyEvent.KEYCODE_FORWARD_DEL)
    "PgUp"->send(KeyEvent.KEYCODE_PAGE_UP); "PgDn"->send(KeyEvent.KEYCODE_PAGE_DOWN)
    "F1"->send(KeyEvent.KEYCODE_F1); "F2"->send(KeyEvent.KEYCODE_F2); "F3"->send(KeyEvent.KEYCODE_F3); "F4"->send(KeyEvent.KEYCODE_F4)
    "F5"->send(KeyEvent.KEYCODE_F5); "F6"->send(KeyEvent.KEYCODE_F6); "F7"->send(KeyEvent.KEYCODE_F7); "F8"->send(KeyEvent.KEYCODE_F8)
@@ -69,6 +69,27 @@ class PcKeyboardService : InputMethodService() {
  private fun shifted(s:String)=mapOf("1" to "!","2" to "@","3" to "#","4" to "$","5" to "%","6" to "^","7" to "&","8" to "*","9" to "(","0" to ")","-" to "_","=" to "+","[" to "{","]" to "}","\\" to "|",";" to ":","'" to "\"","," to "<","." to ">","/" to "?").getOrDefault(s,s.uppercase())
  private fun keyCode(s:String):Int {if(s.length!=1)return 0;val c=s.uppercase()[0];return when(c){in 'A'..'Z'->KeyEvent.KEYCODE_A+(c-'A');in '0'..'9'->KeyEvent.KEYCODE_0+(c-'0');else->0}}
  private fun send(code:Int){val meta=(if(shiftOn)KeyEvent.META_SHIFT_ON else 0) or (if(ctrlOn)KeyEvent.META_CTRL_ON else 0) or (if(altOn)KeyEvent.META_ALT_ON else 0);val ic=currentInputConnection?:return;val n=android.os.SystemClock.uptimeMillis();ic.sendKeyEvent(KeyEvent(n,n,KeyEvent.ACTION_DOWN,code,0,meta));ic.sendKeyEvent(KeyEvent(n,n,KeyEvent.ACTION_UP,code,0,meta));consume()}
+ private fun moveToLineStart(){
+  val ic=currentInputConnection?:return
+  val before=ic.getTextBeforeCursor(10000,0)?.toString()?:return
+  val count=before.length-(before.lastIndexOf('\n')+1)
+  repeat(count){sendRaw(KeyEvent.KEYCODE_DPAD_LEFT)}
+  consume()
+ }
+ private fun moveToLineEnd(){
+  val ic=currentInputConnection?:return
+  val after=ic.getTextAfterCursor(10000,0)?.toString()?:return
+  val newline=after.indexOf('\n')
+  val count=if(newline<0)after.length else newline
+  repeat(count){sendRaw(KeyEvent.KEYCODE_DPAD_RIGHT)}
+  consume()
+ }
+ private fun sendRaw(code:Int){
+  val ic=currentInputConnection?:return
+  val n=android.os.SystemClock.uptimeMillis()
+  ic.sendKeyEvent(KeyEvent(n,n,KeyEvent.ACTION_DOWN,code,0,0))
+  ic.sendKeyEvent(KeyEvent(n,n,KeyEvent.ACTION_UP,code,0,0))
+ }
  private fun consume(){shiftOn=false;ctrlOn=false;altOn=false;listOf("Shift","Ctrl","Alt").forEach{update(it,false)}}
  private fun update(k:String,v:Boolean){buttons[k]?.alpha=if(v)0.55f else 1f}
 }

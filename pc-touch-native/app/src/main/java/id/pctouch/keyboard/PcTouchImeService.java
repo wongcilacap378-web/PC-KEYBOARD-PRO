@@ -121,6 +121,7 @@ public class PcTouchImeService extends InputMethodService {
             Button drag=key("TAHAN / SERET",12,keyBg,Color.WHITE); drag.setOnClickListener(v->{if(PcTouchAccessibilityService.active!=null){PcTouchAccessibilityService.active.setDragMode(!PcTouchAccessibilityService.active.isDragMode());drag.setText(PcTouchAccessibilityService.active.isDragMode()?"SERET: AKTIF":"TAHAN / SERET");}});
             actions.addView(left,new LinearLayout.LayoutParams(0,keyHeight(),1));actions.addView(right,new LinearLayout.LayoutParams(0,keyHeight(),1));actions.addView(drag,new LinearLayout.LayoutParams(0,keyHeight(),1));
             keys.addView(actions,new LinearLayout.LayoutParams(-1,keyHeight()+6));
+        }
     }
     private void press(String k) {
         if (k.equals("ABC")||k.equals("123")) {showPage(k);return;}

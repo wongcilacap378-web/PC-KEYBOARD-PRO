@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.content.ComponentName;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
 import android.widget.Button;
@@ -24,7 +25,7 @@ public class MainActivity extends Activity {
         title.setPadding(0,0,0,16);
         root.addView(title);
         TextView info = new TextView(this);
-        info.setText("Keyboard PC layar sentuh. Aktifkan PC TOUCH sebagai metode input, lalu pilih saat mengetik di aplikasi mana pun.");
+        info.setText("Keyboard dan touchpad PC layar sentuh. Aktifkan keyboard, lalu aktifkan PC TOUCH Mouse di menu Aksesibilitas agar kursor dan klik bekerja di aplikasi lain.");
         info.setTextColor(0xffdce6ee);
         info.setTextSize(16);
         info.setPadding(0,0,0,24);
@@ -38,6 +39,9 @@ public class MainActivity extends Activity {
             if (imm != null) imm.showInputMethodPicker();
         });
         root.addView(choose);
+        Button mouse = button("3. Aktifkan PC TOUCH Mouse");
+        mouse.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        root.addView(mouse);
         TextView note = new TextView(this);
         note.setText("Setelah dipilih, buka WhatsApp atau aplikasi lain dan keyboard PC TOUCH akan muncul saat kolom teks disentuh.");
         note.setTextColor(0xffaebdca);

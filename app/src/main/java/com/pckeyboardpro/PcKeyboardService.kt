@@ -16,40 +16,39 @@ class PcKeyboardService : InputMethodService() {
  private val buttons=mutableMapOf<String,Button>()
  override fun onCreateInputView(): View {
   buttons.clear()
-  val scroll=ScrollView(this)
-  val root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(3,5,3,5); setBackgroundColor(Color.rgb(28,31,38)) }
-  scroll.addView(root)
-  fun row(vararg keys:String) {
-   val line=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER }
-   keys.forEach { key ->
-    val b=Button(this).apply {
-     text=key; textSize=if(key.length>5) 9f else 11f; isAllCaps=false; setPadding(0,0,0,0)
-     minWidth=0; minimumWidth=0; minHeight=0; minimumHeight=0; setTextColor(Color.WHITE)
-     setBackgroundColor(if(key in listOf("Shift","Ctrl","Alt","Caps")) Color.rgb(62,91,130) else Color.rgb(63,68,78))
-     typeface=Typeface.DEFAULT_BOLD
-     val w=if(key=="Space") 5f else if(key.length>4 || key in listOf("Shift","Enter","Backspace","Tab","Caps","Ctrl","Alt")) 1.5f else 1f
-     val lp=LinearLayout.LayoutParams(0,dp(43),w); lp.setMargins(2,2,2,2); line.addView(this,lp)
-    }
-    buttons[key]=b; b.setOnClickListener { handleKey(key) }
-   }
-   root.addView(line)
+  val root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(3,4,3,4); setBackgroundColor(Color.rgb(28,31,38)) }
+  val pages=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+  val qwerty=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+  val tools=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; visibility=View.GONE }
+  fun makeButton(label:String, weight:Float=1f, height:Int=48, target:LinearLayout) {
+   val b=Button(this).apply { text=label; textSize=if(label.length>5) 10f else 13f; isAllCaps=false; setPadding(1,0,1,0); minWidth=0; minimumWidth=0; minHeight=0; minimumHeight=0; setTextColor(Color.WHITE); setBackgroundColor(if(label in listOf("Shift","Ctrl","Alt","Caps")) Color.rgb(62,91,130) else Color.rgb(63,68,78)); typeface=Typeface.DEFAULT_BOLD }
+   val lp=LinearLayout.LayoutParams(0,dp(height),weight); lp.setMargins(2,2,2,2); target.addView(b,lp); buttons[label]=b; b.setOnClickListener { handleKey(label) }
   }
-  row("Esc","F1","F2","F3","F4","F5","F6")
-  row("F7","F8","F9","F10","F11","F12")
-  row("`","1","2","3","4","5","6","7")
-  row("8","9","0","-","=","Backspace")
-  row("Tab","q","w","e","r","t","y","u")
-  row("i","o","p","[","]","\\")
-  row("Caps","a","s","d","f","g","h")
-  row("j","k","l",";","'","Enter")
-  row("Shift","z","x","c","v","b","n")
-  row("m",",",".","/","Shift")
-  row("Ctrl","Alt","Space","Alt","Ctrl")
-  row("←","↓","↑","→","Home","End")
-  row("Ins","Del","PgUp","PgDn","Num")
-  row("PrtSc","ScrLk","Pause","7","8","9")
-  row("4","5","6","1","2","3","0",".")
-  return scroll
+  fun row(target:LinearLayout, vararg keys:String) {
+   val line=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER }
+   target.addView(line)
+   keys.forEach { key -> val weight=when(key){"Space"->5f;"Backspace","Enter","Shift","Caps","Tab"->1.7f;else->1f}; makeButton(key,weight,50,line) }
+  }
+  val switch=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
+  fun tab(label:String, showQ:Boolean) {
+   val b=Button(this).apply { text=label; textSize=13f; isAllCaps=false; setTextColor(Color.WHITE); setBackgroundColor(Color.rgb(62,91,130)) }
+   val lp=LinearLayout.LayoutParams(0,dp(38),1f); lp.setMargins(2,2,2,4); switch.addView(b,lp)
+   b.setOnClickListener { qwerty.visibility=if(showQ)View.VISIBLE else View.GONE; tools.visibility=if(showQ)View.GONE else View.VISIBLE }
+  }
+  tab("QWERTY",true); tab("TOMBOL PC",false); root.addView(switch); root.addView(pages); pages.addView(qwerty); pages.addView(tools)
+  row(qwerty,"1","2","3","4","5","6","7","8","9","0")
+  row(qwerty,"q","w","e","r","t","y","u","i","o","p")
+  row(qwerty,"a","s","d","f","g","h","j","k","l")
+  row(qwerty,"Shift","z","x","c","v","b","n","m","Backspace")
+  row(qwerty,"Caps","Tab",",",".","Enter")
+  row(qwerty,"Ctrl","Alt","Space","Alt","←","↑","↓","→")
+  row(tools,"Esc","F1","F2","F3","F4","F5","F6")
+  row(tools,"F7","F8","F9","F10","F11","F12")
+  row(tools,"`","-","=","[","]","\\",";","'","/ ")
+  row(tools,"Home","End","Ins","Del","PgUp","PgDn")
+  row(tools,"PrtSc","ScrLk","Pause","Num")
+  row(tools,"7","8","9","4","5","6","1","2","3","0",".")
+  return root
  }
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
  private fun handleKey(k:String) {
